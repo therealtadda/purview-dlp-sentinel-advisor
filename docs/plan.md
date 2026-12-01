@@ -187,6 +187,14 @@ contain at least 10 alerts, otherwise `withheld`. Other complete feeds use
 
 ## Appendix A: Policy evidence and simulation review
 
+Repository evidence and promotion files contain only synthetic examples,
+blank templates, or tenant-independent review scaffolding. Keep real tenant
+aggregate outcomes, release ledgers, customer approvals, and case references
+in the customer's approved private system, not Git. Approval to share
+aggregates with Copilot is not approval to commit or publish them.
+The templates below describe review structure, not permission to store
+tenant data in this repository.
+
 Keep one proposed JSON policy under `policies/`, without a deployment mode.
 Use approved sensitive information type names. Pair it with
 `evidence/<policy-name>.md`:
@@ -199,7 +207,7 @@ Use approved sensitive information type names. Pair it with
 - Signal, caveats, and what cannot be inferred:
 - Proposed control and rationale:
 - Expected impact, likely false positives, and simulation criteria:
-- Disclosure review: approved aggregates only; no identifiers or raw data
+- Repository disclosure review: synthetic or tenant-independent content only; no tenant data
 ```
 
 For a separate simulation review, keep `promotions/<policy-name>.md`:
@@ -211,7 +219,7 @@ For a separate simulation review, keep `promotions/<policy-name>.md`:
 - Approved aggregate outcomes and coverage limitations:
 - False-positive review and tuning:
 - Decision: promote / extend simulation / retire; approval role:
-- Disclosure review: approved aggregates only; no identifiers or raw data
+- Repository disclosure review: synthetic or tenant-independent content only; no tenant data
 ```
 
 [mcp-start]: https://learn.microsoft.com/en-us/azure/sentinel/datalake/sentinel-mcp-get-started

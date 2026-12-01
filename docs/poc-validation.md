@@ -99,14 +99,22 @@ In the customer-approved private record, note each item as pass, fail, or
 not run, including client and source versions, operator role, time, and
 non-sensitive outcome:
 
-| Acceptance | Required result |
-|---|---|
-| Offline checks | Both commands in section 1 pass. |
-| Synthetic KQL | All 16 weekly assertions pass and the investigation exercise behaves as specified, or is explicitly not run. |
-| Aggregate workflow | Exactly one contract-valid row per approved source/week, ledger sealed, and Copilot interpretation uses only approved bands and coverage. |
-| Investigation | Authorized analyst locates one known DLP alert, checks `SystemAlertId` and provenance, and runs the bounded portal query; raw results remain in the portal/case system. |
-| IRM request | No IRM data is fetched by the advisor; analyst uses authorized native Purview. |
-| Production MCP | **No-go** unless each applicable [permission gate](plan.md#2-production-permission-gate) is satisfied and customer Security/Privacy owners explicitly approve the data path. |
+| Acceptance | Required result | If not run |
+|---|---|---|
+| Offline checks | Both commands in section 1 pass. | No verified offline handoff. |
+| Synthetic KQL | All 16 weekly assertions pass and the investigation exercise behaves as specified. | Affected queries remain functionally unvalidated; do not rely on them. |
+| Customer source validation | Schema, provenance, coverage, deduplication, week assignment and join window are verified as described above. | No validated customer evidence for the affected feed; do not rely on its bands or linkage. |
+| Aggregate workflow | Exactly one contract-valid row per approved source/week, ledger sealed, and Copilot interpretation uses only approved bands and coverage. | No validated end-to-end aggregate workflow. |
+| Investigation | Authorized analyst locates one known DLP alert, checks `SystemAlertId` and provenance, and runs the bounded portal query; raw results remain in the portal/case system. | No validated customer investigation query workflow; continue authorized native investigations. |
+| IRM request | No IRM data is fetched by the advisor; analyst uses authorized native Purview. | IRM handoff behavior remains unvalidated; IRM data access is still prohibited. |
+| Optional MCP lab | The isolated synthetic read, sign-in and tool filter behave as described in section 3. | Direct MCP transport remains unverified; this does not block the disconnected portal POC. |
+| Production MCP | Each applicable [permission gate](plan.md#2-production-permission-gate) is satisfied and customer Security/Privacy owners explicitly approve the data path. | **No-go**; retain portal-only data access. |
+
+An item marked **not run** is not a pass. A documentation/offline handoff
+may be delivered with an explicit list of unexecuted checks, but it does not
+establish validated readiness for those workflows. Record synthetic
+functional validation and customer source/workflow validation separately.
+A passing optional MCP lab never clears a production permission gate.
 
 For either prospective production gate, a separate operator must confirm
 that harmless raw, alternate-workspace, federated and catalog canaries
