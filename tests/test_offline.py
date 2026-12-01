@@ -136,6 +136,53 @@ class EvidenceContractTests(unittest.TestCase):
 
 
 class DocumentationTests(unittest.TestCase):
+    def test_lab_documents_verification_and_cleanup_commands(self):
+        lab = read(ROOT / "README.md").split(
+            "## Option B: Query the isolated lab via Sentinel MCP", 1
+        )[1].split("### Example lab MCP configuration", 1)[0]
+        self.assertIn("`/mcp get sentinel-lab`", lab)
+        cleanup = lab.split("Afterward,", 1)[1]
+        removal = cleanup.index("`/mcp remove sentinel-lab`")
+        self.assertGreater(cleanup.index("`/mcp list`"), removal)
+        self.assertNotRegex(lab, r"/mcp (?:show|delete)\b")
+        self.assertIn("`copilot mcp --help`", lab)
+
+    def test_evidence_storage_guidance_keeps_tenant_outcomes_private(self):
+        for relative in (
+            "evidence/README.md",
+            "promotions/README.md",
+            "docs/plan.md",
+            ".github/instructions/policies.instructions.md",
+        ):
+            with self.subTest(file=relative):
+                text = " ".join(read(ROOT / relative).split())
+                self.assertIn("synthetic examples, blank templates, or tenant-independent", text)
+                self.assertIn("approved private system", text)
+                self.assertRegex(
+                    text,
+                    r"approval (?:to commit or publish them|for Git publication)",
+                )
+
+    def test_acceptance_distinguishes_required_results_from_unexecuted_checks(self):
+        text = read(ROOT / "docs" / "poc-validation.md")
+        table = text.split(
+            "| Acceptance | Required result | If not run |", 1
+        )[1].split("\n\n", 1)[0]
+        rows = [line.strip("|").split("|") for line in table.splitlines()[2:]]
+        expected = {
+            "Offline checks", "Synthetic KQL", "Customer source validation",
+            "Aggregate workflow", "Investigation", "IRM request",
+            "Optional MCP lab", "Production MCP",
+        }
+        self.assertEqual({row[0].strip() for row in rows}, expected)
+        for acceptance, required, unexecuted in rows:
+            with self.subTest(acceptance=acceptance):
+                self.assertTrue(required.strip())
+                self.assertNotIn("not run", required.lower())
+                self.assertTrue(unexecuted.strip())
+                if acceptance.strip() == "Production MCP":
+                    self.assertIn("**No-go**", unexecuted)
+
     def test_readme_examples_are_lab_only_and_parse(self):
         text = read(ROOT / "README.md")
         examples = re.findall(r"```json\s*\n(.*?)\n```", text, re.DOTALL)
@@ -157,7 +204,7 @@ class DocumentationTests(unittest.TestCase):
                 self.assertIn(f"(ops/sentinel/{path.name})", readme)
 
     def test_relative_markdown_links_exist(self):
-        for path in [ROOT / "README.md", *(ROOT / "docs").glob("*.md")]:
+        for path in ROOT.rglob("*.md"):
             text = read(path)
             for target in re.findall(r"\]\(([^ )]+)\)", text):
                 location, _, anchor = target.partition("#")

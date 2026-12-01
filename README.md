@@ -185,7 +185,7 @@ but Sentinel's Entra flow in that client is still unverified in this project.
 4. **Verify before querying.** Confirm the lab tenant and account at the
    Microsoft Entra sign-in prompt. If it does not appear and the identity
    cannot be verified, do not approve a query. In CLI, check
-   `/mcp show sentinel-lab` and select `/permissions manual`. In
+   `/mcp get sentinel-lab` and select `/permissions manual`. In
    VS Code Copilot Chat, choose **Agent** and use
    **Configure Tools** to select only `query_lake`; deselect catalog, entity,
    write, and terminal tools. Require review of each call and do not save
@@ -200,9 +200,15 @@ but Sentinel's Entra flow in that client is still unverified in this project.
    use the portal read instead.
    Expect five rows: the DLP band changes from `10-19` to `20-49`, the second
    label week is missing, and the second alert week is partial. Afterward,
-   remove the lab server with `/mcp delete sentinel-lab` in CLI, or
-   stop the server with **MCP: List Servers** and remove the lab
-   workspace configuration in VS Code.
+   remove the lab server with `/mcp remove sentinel-lab` in CLI, then
+   run `/mcp list` to confirm it is no longer configured. If it remains,
+   stop and resolve its configuration source before reusing the profile.
+   In VS Code, stop the server with **MCP: List Servers** and remove the lab
+   workspace configuration.
+
+If the CLI commands differ in your installed version, consult
+`copilot mcp --help` and the [current command guide][cli-mcp] before
+continuing. Do not query Sentinel to diagnose a command mismatch.
 
 The client tool filter and manual approval control the workflow, not what
 Sentinel authorizes. Never use this lab workflow against production.
